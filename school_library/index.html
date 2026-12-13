@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Школьная библиотека — Каталог и бронирование</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ebook-bg: #dcfce7;
+      --ebook-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #e0e7ff 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto 48px;
+      padding: 0 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.22);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
+    }
+
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .checkbox-pill input {
+      margin: 0;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-3px);
+      border-color: #bfdbfe;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+    }
+
+    .book-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .book-author {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .badge.ebook {
+      background: var(--ebook-bg);
+      color: var(--ebook-text);
+    }
+
+    .badge.fine-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .book-meta {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.4fr 0.7fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px 16px;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .msg.ok {
+      background: var(--ebook-bg);
+      color: var(--ebook-text);
+    }
+
+    .msg.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1>Школьная библиотека</h1>
+        <p>Каталог книг, электронные издания</p>
+      </div>
+      <div class="hero-badge">MySQL • Локальный портал</div>
+    </header>
+
+    <section class="card">
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Поиск по названию или автору..." />
+        <select id="genreSelect">
+          <option value="ALL">Все жанры</option>
+          <option value="Классика">Классика</option>
+          <option value="Информатика">Информатика</option>
+          <option value="Наука">Наука</option>
+        </select>
+        <label class="checkbox-pill">
+          <input id="onlyEbook" type="checkbox" />
+          <span>Только электронные</span>
+        </label>
+      </div>
+    </section>
+
+    <div id="booksContainer" class="books-grid">
+      <div class="card">Загрузка каталога из базы данных...</div>
+    </div>
+
+    <section class="card">
+      <h2>Оформить бронирование</h2>
+      <form id="bookingForm" class="form-grid">
+        <input id="readerName" type="text" placeholder="ФИО читателя" />
+        <input id="ticketNo" type="text" placeholder="№ билета (напр. SCH-01)" />
+        <select id="bookSelect"></select>
+        <input id="daysInput" type="number" min="1" max="30" value="14" title="Срок в днях" />
+        <button type="submit">Забронировать</button>
+      </form>
+      <div id="formStatus"></div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = "api.php";
+    let books = [];
+
+    function calcFine(overdueDays, isElectronic, dailyRate = 10) {
+      if (isElectronic || overdueDays <= 0) return 0;
+      return overdueDays * dailyRate;
+    }
+
+    async function loadBooks() {
+      const container = document.getElementById("booksContainer");
+      try {
+        const res = await fetch(API_URL);
+        books = await res.json();
+        fillSelect();
+        renderBooks();
+      } catch (e) {
+        container.className = "";
+        container.innerHTML = '<div class="card msg err">Не удалось загрузить каталог. Проверь запуск Apache и MySQL в XAMPP.</div>';
+      }
+    }
+
+    function fillSelect() {
+      const sel = document.getElementById("bookSelect");
+      sel.innerHTML = books.map(b =>
+        `<option value="${b.id}">${b.title} (${b.is_electronic ? "Электронная" : "Бумажная"}, доступно: ${b.available_copies})</option>`
+      ).join("");
+    }
+
+    function renderBooks() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const genre = document.getElementById("genreSelect").value;
+      const onlyEbook = document.getElementById("onlyEbook").checked;
+      const container = document.getElementById("booksContainer");
+
+      const list = books.filter(b => {
+        const matchText = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+        const matchGenre = genre === "ALL" || b.genre === genre;
+        const matchEbook = !onlyEbook || b.is_electronic;
+        return matchText && matchGenre && matchEbook;
+      });
+
+      if (!list.length) {
+        container.className = "";
+        container.innerHTML = '<div class="card">Подходящих книг по выбранным фильтрам не найдено.</div>';
+        return;
+      }
+
+      container.className = "books-grid";
+      container.innerHTML = list.map(b => {
+        const fine = calcFine(b.overdue_days, b.is_electronic, 10);
+        return `
+          <article class="book-card">
+            <div>
+              <h3 class="book-title">${b.title}</h3>
+              <div class="book-author">${b.author}</div>
+              <div class="badges">
+                <span class="badge">${b.genre}</span>
+                <span class="badge ${b.is_electronic ? "ebook" : ""}">${b.is_electronic ? "Электронная книга" : "Бумажная"}</span>
+                ${fine > 0 ? `<span class="badge fine-warn">Штраф: ${fine}</span>` : ""}
+              </div>
+            </div>
+            <div class="book-meta">
+              <span>Популярность: <strong>${b.popularity}</strong> • Доступно: <strong>${b.available_copies}</strong></span>
+              <span>Срок возврата: <strong>${b.due_date || "—"}</strong></span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("formStatus");
+      const reader_name = document.getElementById("readerName").value.trim();
+      const ticket_no = document.getElementById("ticketNo").value.trim();
+      const book_id = Number(document.getElementById("bookSelect").value);
+      const days = Number(document.getElementById("daysInput").value);
+
+      if (reader_name.length < 2) {
+        status.innerHTML = '<div class="msg err">Укажите имя читателя (минимум 2 символа).</div>';
+        return;
+      }
+      if (ticket_no.length < 2) {
+        status.innerHTML = '<div class="msg err">Укажите номер читательского билета.</div>';
+        return;
+      }
+      if (!Number.isInteger(days) || days < 1 || days > 30) {
+        status.innerHTML = '<div class="msg err">Срок бронирования — от 1 до 30 дней.</div>';
+        return;
+      }
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reader_name, ticket_no, book_id, days })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        status.innerHTML = `<div class="msg ok">${data.message}</div>`;
+        await loadBooks();
+      } else {
+        status.innerHTML = `<div class="msg err">${data.error || "Ошибка при сохранении брони"}</div>`;
+      }
+    });
+
+    ["searchInput", "genreSelect", "onlyEbook"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderBooks);
+      document.getElementById(id).addEventListener("change", renderBooks);
+    });
+
+    loadBooks();
+  </script>
+</body>
+</html>
